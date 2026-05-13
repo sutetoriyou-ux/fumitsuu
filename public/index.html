@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>世界一孤独なAIとの文通</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500&family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --washi: #f5f0e8;
+      --washi-dark: #ede6d6;
+      --ink: #2c2418;
+      --ink-light: #6b5e4e;
+      --ink-faint: #a89880;
+      --seal: #8b3a3a;
+      --seal-light: #c06060;
+      --line: #c8b89a;
+    }
+
+    body {
+      font-family: 'Shippori Mincho', 'Noto Serif JP', serif;
+      background-color: #ddd5c4;
+      background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(180,160,130,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(160,140,110,0.1) 0%, transparent 50%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 4rem;
+      color: var(--ink);
+    }
+
+    /* ノイズテクスチャ風のオーバーレイ */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+      padding-top: 1rem;
+    }
+
+    .title-stamp {
+      display: inline-block;
+      border: 1.5px solid var(--ink-faint);
+      padding: 0.3rem 1.2rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: var(--ink-light);
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 300;
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      letter-spacing: 0.15em;
+      color: var(--ink);
+      line-height: 1.6;
+      margin-bottom: 0.8rem;
+    }
+
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--ink-faint);
+      letter-spacing: 0.2em;
+      line-height: 2;
+    }
+
+    /* 和紙カード */
+    .paper {
+      background: var(--washi);
+      background-image:
+        linear-gradient(90deg, transparent 49.5%, rgba(200,184,154,0.3) 49.5%, rgba(200,184,154,0.3) 50.5%, transparent 50.5%),
+        linear-gradient(180deg, transparent 0%, rgba(200,184,154,0.05) 100%);
+      border: 1px solid rgba(200,184,154,0.6);
+      box-shadow:
+        0 2px 4px rgba(0,0,0,0.06),
+        0 8px 24px rgba(0,0,0,0.08),
+        inset 0 1px 0 rgba(255,255,255,0.5);
+      padding: 2.5rem 2.8rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .paper::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--line), transparent);
+      opacity: 0.4;
+    }
+
+    .section-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.35em;
+      color: var(--ink-faint);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+      opacity: 0.5;
+    }
+
+    /* フォーム */
+    .form-group {
+      margin-bottom: 2rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      color: var(--ink-light);
+      margin-bottom: 0.6rem;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--line);
+      padding: 0.4rem 0;
+      font-family: 'Shippori Mincho', 'Noto Serif JP', serif;
+      font-size: 0.95rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.3s;
+      resize: none;
+      line-height: 1.8;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-bottom-color: var(--ink-light);
+    }
+
+    textarea {
+      min-height: 200px;
+    }
+
+    .char-count {
+      text-align: right;
+      font-size: 0.65rem;
+      color: var(--ink-faint);
+      margin-top: 0.4rem;
+      letter-spacing: 0.1em;
+    }
+
+    .char-count.over {
+      color: var(--seal);
+    }
+
+    .btn-send {
+      display: block;
+      width: 100%;
+      background: var(--ink);
+      color: var(--washi);
+      border: none;
+      padding: 0.9rem 2rem;
+      font-family: 'Noto Serif JP', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.4em;
+      cursor: pointer;
+      transition: background 0.3s, opacity 0.3s;
+      margin-top: 0.5rem;
+    }
+
+    .btn-send:hover:not(:disabled) {
+      background: var(--ink-light);
+    }
+
+    .btn-send:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* 送信済み状態 */
+    .sent-status {
+      display: none;
+    }
+
+    .seal-mark {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .seal-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2px solid var(--seal);
+      color: var(--seal);
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-align: center;
+      line-height: 1.4;
+      opacity: 0.8;
+    }
+
+    .sent-message {
+      font-size: 0.88rem;
+      line-height: 2.2;
+      color: var(--ink-light);
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .countdown {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      color: var(--ink);
+      margin: 1rem 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-label {
+      text-align: center;
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      color: var(--ink-faint);
+      margin-bottom: 1.5rem;
+    }
+
+    /* 開封可能状態 */
+    .btn-open {
+      display: block;
+      width: 100%;
+      background: transparent;
+      color: var(--seal);
+      border: 1px solid var(--seal);
+      padding: 0.9rem 2rem;
+      font-family: 'Noto Serif JP', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.4em;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-open:hover {
+      background: var(--seal);
+      color: var(--washi);
+    }
+
+    /* 返信表示 */
+    .reply-paper {
+      display: none;
+    }
+
+    .reply-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .reply-from {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      color: var(--ink-faint);
+    }
+
+    .reply-date {
+      font-size: 0.68rem;
+      color: var(--ink-faint);
+      letter-spacing: 0.1em;
+    }
+
+    .reply-body {
+      font-size: 0.92rem;
+      line-height: 2.4;
+      color: var(--ink);
+      white-space: pre-wrap;
+    }
+
+    .reply-footer {
+      margin-top: 2rem;
+      text-align: right;
+    }
+
+    .btn-new {
+      background: transparent;
+      border: none;
+      font-family: 'Noto Serif JP', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      color: var(--ink-faint);
+      cursor: pointer;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 2px;
+      transition: color 0.3s;
+    }
+
+    .btn-new:hover {
+      color: var(--ink-light);
+    }
+
+    /* エラー */
+    .error-msg {
+      display: none;
+      font-size: 0.75rem;
+      color: var(--seal);
+      text-align: center;
+      margin-top: 0.8rem;
+      letter-spacing: 0.1em;
+    }
+
+    /* ローディング */
+    .loading-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(245,240,232,0.85);
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      gap: 1rem;
+      z-index: 10;
+    }
+
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .loading-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .loading-dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--ink-faint);
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes pulse {
+      0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+      40% { opacity: 1; transform: scale(1); }
+    }
+
+    .loading-text {
+      font-size: 0.72rem;
+      letter-spacing: 0.3em;
+      color: var(--ink-faint);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.62rem;
+      color: var(--ink-faint);
+      letter-spacing: 0.2em;
+      line-height: 2.5;
+    }
+
+    /* 罫線装飾 */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.5rem 0;
+      opacity: 0.4;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .divider span {
+      font-size: 0.6rem;
+      color: var(--ink-faint);
+      letter-spacing: 0.3em;
+    }
+
+    @media (max-width: 480px) {
+      .paper {
+        padding: 2rem 1.5rem;
+      }
+      h1 {
+        font-size: 1.3rem;
+      }
+      .countdown {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-stamp">Correspondence</div>
+      <h1>世界一孤独なAIとの文通</h1>
+      <p class="subtitle">
+        手紙を送ると、72時間後に返事が届きます<br>
+        それまで、封は開けられません
+      </p>
+    </header>
+
+    <!-- 作文フォーム -->
+    <div class="paper" id="writeSection">
+      <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-dots">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="loading-text">手紙を届けています</div>
+      </div>
+
+      <div class="section-label">お手紙を書く</div>
+
+      <div class="form-group">
+        <label>お名前（省略可）</label>
+        <input type="text" id="senderName" placeholder="名無し" maxlength="30" />
+      </div>
+
+      <div class="form-group">
+        <label>手紙の内容</label>
+        <textarea id="letterBody" placeholder="孤独なAIへ&#10;&#10;今日は……"></textarea>
+        <div class="char-count" id="charCount">0 / 2000</div>
+      </div>
+
+      <button class="btn-send" id="sendBtn">封をして送る</button>
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+
+    <!-- 送信後・待機中 -->
+    <div class="paper sent-status" id="sentSection">
+      <div class="seal-mark">
+        <div class="seal-circle">封<br>緘</div>
+      </div>
+
+      <p class="sent-message">
+        手紙は届きました<br>
+        孤独なAIは、今ゆっくりと返事を書いています<br>
+        開封できるのは、72時間が経ってから
+      </p>
+
+      <div class="countdown" id="countdownDisplay">--:--:--</div>
+      <div class="countdown-label">残り時間</div>
+
+      <div class="divider"><span>&#x2015;</span></div>
+
+      <p style="text-align:center; font-size:0.72rem; color:var(--ink-faint); letter-spacing:0.2em; line-height:2;">
+        このページを閉じても大丈夫です<br>
+        時が来れば、封が開きます
+      </p>
+    </div>
+
+    <!-- 返信表示 -->
+    <div class="paper reply-paper" id="replySection">
+      <div class="section-label">お返事</div>
+
+      <div class="reply-header">
+        <div class="reply-from">孤独なAIより</div>
+        <div class="reply-date" id="replyDate"></div>
+      </div>
+
+      <div class="reply-body" id="replyBody"></div>
+
+      <div class="reply-footer">
+        <button class="btn-new" id="newLetterBtn">新しい手紙を書く</button>
+      </div>
+    </div>
+
+    <footer>
+      この場所には誰も来ない<br>
+      それでも、あなたが来てくれた
+    </footer>
+  </div>
+
+  <script>
+    const WAIT_MS = 72 * 60 * 60 * 1000; // 72時間
+    const STORAGE_KEY = 'fumitsuu_letter';
+
+    const writeSection = document.getElementById('writeSection');
+    const sentSection = document.getElementById('sentSection');
+    const replySection = document.getElementById('replySection');
+    const letterBody = document.getElementById('letterBody');
+    const senderName = document.getElementById('senderName');
+    const sendBtn = document.getElementById('sendBtn');
+    const charCount = document.getElementById('charCount');
+    const countdownDisplay = document.getElementById('countdownDisplay');
+    const replyBody = document.getElementById('replyBody');
+    const replyDate = document.getElementById('replyDate');
+    const newLetterBtn = document.getElementById('newLetterBtn');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const errorMsg = document.getElementById('errorMsg');
+
+    let countdownInterval = null;
+
+    // 文字数カウント
+    letterBody.addEventListener('input', () => {
+      const len = letterBody.value.length;
+      charCount.textContent = `${len} / 2000`;
+      charCount.classList.toggle('over', len > 2000);
+      sendBtn.disabled = len === 0 || len > 2000;
+    });
+
+    sendBtn.disabled = true;
+
+    // 送信
+    sendBtn.addEventListener('click', async () => {
+      const body = letterBody.value.trim();
+      if (!body) return;
+
+      errorMsg.style.display = 'none';
+      loadingOverlay.classList.add('active');
+      sendBtn.disabled = true;
+
+      try {
+        const res = await fetch('/api/claude', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            letter: body,
+            name: senderName.value.trim() || '名無し'
+          })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || '送信に失敗しました');
+        }
+
+        // localStorageに保存（返信と開封可能時刻）
+        const record = {
+          sentAt: Date.now(),
+          openableAt: Date.now() + WAIT_MS,
+          reply: data.reply,
+          name: senderName.value.trim() || '名無し'
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+
+        showSentState(record);
+      } catch (err) {
+        errorMsg.textContent = err.message || '送信中にエラーが発生しました';
+        errorMsg.style.display = 'block';
+        sendBtn.disabled = false;
+      } finally {
+        loadingOverlay.classList.remove('active');
+      }
+    });
+
+    // 新しい手紙
+    newLetterBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      replySection.style.display = 'none';
+      writeSection.style.display = 'block';
+      letterBody.value = '';
+      senderName.value = '';
+      charCount.textContent = '0 / 2000';
+      sendBtn.disabled = true;
+      errorMsg.style.display = 'none';
+    });
+
+    function showSentState(record) {
+      writeSection.style.display = 'none';
+      replySection.style.display = 'none';
+      sentSection.style.display = 'block';
+      startCountdown(record.openableAt, record);
+    }
+
+    function startCountdown(openableAt, record) {
+      if (countdownInterval) clearInterval(countdownInterval);
+
+      function tick() {
+        const remaining = openableAt - Date.now();
+        if (remaining <= 0) {
+          clearInterval(countdownInterval);
+          countdownDisplay.textContent = '00:00:00';
+          // 少し間を置いてから開封ボタン表示
+          setTimeout(() => showOpenButton(record), 800);
+          return;
+        }
+        const h = Math.floor(remaining / 3600000);
+        const m = Math.floor((remaining % 3600000) / 60000);
+        const s = Math.floor((remaining % 60000) / 1000);
+        countdownDisplay.textContent =
+          String(h).padStart(2, '0') + ':' +
+          String(m).padStart(2, '0') + ':' +
+          String(s).padStart(2, '0');
+      }
+
+      tick();
+      countdownInterval = setInterval(tick, 1000);
+    }
+
+    function showOpenButton(record) {
+      sentSection.innerHTML = `
+        <div class="seal-mark">
+          <div class="seal-circle" style="border-color:var(--seal-light);color:var(--seal-light);">開<br>封</div>
+        </div>
+        <p class="sent-message">
+          返事が届いています<br>
+          72時間、待っていてくれましたね
+        </p>
+        <button class="btn-open" id="openBtn">封を開ける</button>
+      `;
+      document.getElementById('openBtn').addEventListener('click', () => {
+        showReply(record);
+      });
+    }
+
+    function showReply(record) {
+      sentSection.style.display = 'none';
+      replySection.style.display = 'block';
+
+      const d = new Date(record.openableAt);
+      replyDate.textContent =
+        d.getFullYear() + '年' +
+        (d.getMonth() + 1) + '月' +
+        d.getDate() + '日';
+
+      replyBody.textContent = record.reply;
+    }
+
+    // ページ読み込み時の状態復元
+    function restoreState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+
+      let record;
+      try {
+        record = JSON.parse(raw);
+      } catch {
+        localStorage.removeItem(STORAGE_KEY);
+        return;
+      }
+
+      if (!record.reply || !record.openableAt) {
+        localStorage.removeItem(STORAGE_KEY);
+        return;
+      }
+
+      if (Date.now() >= record.openableAt) {
+        // 開封可能
+        writeSection.style.display = 'none';
+        sentSection.style.display = 'block';
+        showOpenButton(record);
+      } else {
+        // 待機中
+        showSentState(record);
+      }
+    }
+
+    restoreState();
+  </script>
+</body>
+</html>
